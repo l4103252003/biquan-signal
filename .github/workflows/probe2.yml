@@ -1,0 +1,22 @@
+name: probe2
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: diagnose channel access
+        run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
+          for u in "https://t.me/biquanxinhao" "https://t.me/s/biquanxinhao" "https://t.me/biquanxinhao/5"; do
+            echo "=== $u"
+            curl -sS -o /dev/null -m 40 -A "$UA" -w 'status=%{http_code} redirect=%{redirect_url} size=%{size_download}\n' "$u" || echo "curl failed"
+          done
+          echo "=== body of /s/ (text only)"
+          curl -sSL -m 40 -A "$UA" "https://t.me/s/biquanxinhao" -o s.html
+          sed 's/<[^>]*>/ /g' s.html | tr -s ' \n' ' \n' | grep -v '^ *$' | head -60
+          echo "=== widget count"
+          grep -c 'tgme_widget_message' s.html || true
+          echo "=== body of /5"
+          curl -sSL -m 40 -A "$UA" "https://t.me/biquanxinhao/5" -o p5.html
+          sed 's/<[^>]*>/ /g' p5.html | tr -s ' \n' ' \n' | grep -v '^ *$' | head -40
