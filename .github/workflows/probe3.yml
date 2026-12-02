@@ -1,0 +1,22 @@
+name: probe3
+on:
+  workflow_dispatch:
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: try message embeds
+        run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
+          for id in 5 6 7 8; do
+            echo "===== msg $id embed"
+            curl -sSL -m 30 -A "$UA" "https://t.me/biquanxinhao/$id?embed=1&mode=tme" -o e.html
+            echo "size=$(wc -c < e.html)"
+            grep -o 'og:description[^>]*' e.html | head -2
+            sed 's/<[^>]*>/\n/g' e.html | grep -v '^ *$' | head -25
+          done
+          echo "===== twitterbot UA on /5"
+          curl -sSL -m 30 -A 'Twitterbot/1.0' "https://t.me/biquanxinhao/5" -o t.html
+          echo "size=$(wc -c < t.html)"
+          grep -o 'og:description[^>]*' t.html | head -3
+          grep -o 'property="og:[a-z:]*" content="[^"]*"' t.html | head -8
