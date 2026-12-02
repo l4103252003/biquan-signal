@@ -1,0 +1,24 @@
+name: probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch channel preview
+        run: |
+          set -x
+          curl -sSL -m 60 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36' \
+            'https://t.me/s/biquanxinhao' -o preview.html
+          ls -la preview.html
+          head -c 500 preview.html
+      - name: commit snapshot
+        run: |
+          git config user.name  'monitor-bot'
+          git config user.email 'monitor-bot@users.noreply.github.com'
+          mkdir -p snapshots
+          cp preview.html "snapshots/$(date -u +%Y%m%dT%H%M%SZ).html"
+          git add snapshots
+          git commit -m 'snapshot' || echo 'no change'
+          git push
